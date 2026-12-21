@@ -1,0 +1,121 @@
+---
+title: Quick start
+description: Run trackd with Docker and send your first ping.
+sidebar:
+  order: 2
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+This page gets trackd running on your computer and walks you through your first ping. It takes about five minutes.
+
+## What you need
+
+- Docker with Compose v2
+- `make`, `curl`, `jq` and `openssl`
+
+## Start the server
+
+<Steps>
+
+1. Get the code.
+
+   ```sh
+   git clone https://github.com/vivasoft-ltd/trackd.git
+   cd trackd
+   ```
+
+2. Create your secret AppKey. It is saved in `deploy/docker/.env`, which git ignores.
+
+   ```sh
+   cp deploy/docker/.env.example deploy/docker/.env
+   sed -i "s/^APP_KEY=.*/APP_KEY=$(openssl rand -hex 32)/" deploy/docker/.env
+   ```
+
+   On macOS, use `sed -i ''` instead of `sed -i`.
+
+3. Start everything: the database, the cache, the migrations and the server.
+
+   ```sh
+   make dev-up
+   ```
+
+   The server now listens on `http://localhost:8989`.
+
+</Steps>
+
+## Send your first ping
+
+<Steps>
+
+1. Put your key in a shell variable so the next commands are short.
+
+   ```sh
+   KEY=$(grep APP_KEY deploy/docker/.env | cut -d= -f2)
+   ```
+
+2. Create a **group**. A group holds members, like a company or a fleet.
+
+   ```sh
+   GROUP=$(curl -s -X POST localhost:8989/new/group \
+     -H "AppKey: $KEY" -H 'Content-Type: application/json' \
+     -d '{"metadata":{"name":"fleet"}}' | jq -r .id)
+   echo $GROUP
+   ```
+
+3. Add a **member** to the group. A member is one person or device.
+
+   ```sh
+   MEMBER=$(curl -s -X POST localhost:8989/group/$GROUP/member \
+     -H "AppKey: $KEY" -H 'Content-Type: application/json' \
+     -d "{\"group_id\":\"$GROUP\",\"metadata\":{\"name\":\"Truck 1\"}}" | jq -r .id)
+   echo $MEMBER
+   ```
+
+4. Send a **ping**: the member's location right now.
+
+   ```sh
+   curl -s -X POST localhost:8989/new/ping \
+     -H "AppKey: $KEY" -H 'Content-Type: application/json' \
+     -d "{\"group_id\":\"$GROUP\",\"member_id\":\"$MEMBER\",\"lat\":23.78,\"lng\":90.41}"
+   ```
+
+5. Read it back. Pings are saved in batches about once a second, so wait a moment first.
+
+   ```sh
+   sleep 2
+   curl -s -X POST localhost:8989/group/$GROUP/member/$MEMBER/history \
+     -H "AppKey: $KEY" -H 'Content-Type: application/json' \
+     -d "{\"group_id\":\"$GROUP\",\"id\":\"$MEMBER\",\"pagination\":{\"start\":\"2020-01-01T00:00:00Z\",\"end\":\"2100-01-01T00:00:00Z\"}}" | jq
+   ```
+
+   You will see your ping in the `pings` list.
+
+</Steps>
+
+## Try live tracking
+
+Open a second terminal and send a ping every two seconds:
+
+```sh
+MEMBER=$MEMBER GROUP=$GROUP HOST=http://localhost:8989 APPKEY=$KEY ./docs/live-ping.sh
+```
+
+Then watch the pings arrive over a WebSocket. This uses [websocat](https://github.com/vi/websocat), but any WebSocket client works:
+
+```sh
+websocat -H "AppKey: $KEY" ws://localhost:8989/group/$GROUP/member/$MEMBER/track
+```
+
+## Stop the server
+
+```sh
+make dev-down
+```
+
+Your data is kept in Docker volumes, so it will still be there next time.
+
+## Next steps
+
+- Learn the [key ideas](/start/concepts/): groups, members, pings and keys.
+- See every endpoint in the [API reference](/api/overview/).

@@ -1,0 +1,58 @@
+# Maintainers
+
+This file lists the maintainers of the trackd project. Maintainers are responsible for reviewing and merging pull requests, triaging issues, and guiding the project's direction.
+
+## Current Maintainers
+
+| Name | GitHub | Role | Areas |
+|------|--------|------|----------|
+| Vivasoft Limited | [@vivasoft-ltd](https://github.com/vivasoft-ltd) | Lead Maintainer | All |
+
+Maintainers are listed in [`.github/CODEOWNERS`](.github/CODEOWNERS), so they are asked to review every pull request.
+
+## Becoming a Maintainer
+
+A maintainer should be a contributor who has:
+
+- Contributed at least **4 accepted PRs** to the project
+- Demonstrated a solid understanding of the codebase and architecture
+- Shown commitment to the project's quality standards and code review process
+- Engaged constructively with the community
+
+### Responsibilities
+
+Maintainers are expected to:
+
+- **Review PRs** in a timely manner (aim for initial response within 48 hours)
+- **Triage issues** and label them appropriately
+- **Ensure quality** by enforcing coding standards and best practices
+- **Mentor contributors** and help them improve their submissions
+- **Participate in discussions** about project direction and architecture
+
+### Security Requirements
+
+For security reasons, maintainers **must**:
+
+- Enable **2FA (Two-Factor Authentication)** on their GitHub account
+- Use **GPG signed commits** when possible
+
+References:
+- [Securing your account with 2FA](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa)
+- [Signing commits with GPG](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)
+
+## Emeritus Maintainers
+
+Maintainers who have stepped back from active maintenance but made significant contributions:
+
+<!-- 
+Format: | Name | GitHub | Tenure | Notable Contributions |
+-->
+
+*None yet — we're just getting started!*
+
+## Contact
+
+For questions about maintainership, reach out to:
+- Email: [contact@vivasoftltd.com](mailto:contact@vivasoftltd.com)
+- GitHub Issues: [Open an issue](https://github.com/vivasoft-ltd/trackd/issues/new/choose)
+

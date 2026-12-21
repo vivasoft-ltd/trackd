@@ -1,0 +1,11 @@
+.envrc
+.vscode
+.vectorcode
+.terraform
+.nvim.lua
+.serena
+bin/
+infra/
+loadtest/
+.env
+coverage.out

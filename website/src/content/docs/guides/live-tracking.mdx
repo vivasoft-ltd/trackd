@@ -1,0 +1,105 @@
+---
+title: Live tracking in a browser
+description: Show a member moving in real time, without giving the AppKey to the browser.
+sidebar:
+  order: 3
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Live tracking sends each new ping to you the moment it arrives, over a WebSocket.
+
+- **From a server or script**, connect with the `AppKey` header. That's all.
+- **From a browser**, you cannot send the AppKey (it would leak, and browsers cannot set WebSocket headers anyway). Use a **track token** instead. This page shows how.
+
+## The flow
+
+```text
+ Browser                Your backend                 trackd
+    │  "track member X"      │                           │
+    │ ─────────────────────▶ │  POST .../track/token     │
+    │                        │  (AppKey) ──────────────▶ │
+    │                        │ ◀────────── { token }     │
+    │ ◀───────── { token }   │                           │
+    │                                                    │
+    │  WebSocket .../track?token=...  ─────────────────▶ │
+    │ ◀──────────────────────────────── ping, ping, ...  │
+```
+
+<Steps>
+
+1. **Your backend checks the user.** Only your backend knows if this user may watch this member.
+
+2. **Your backend asks trackd for a token.**
+
+   ```js
+   // Express example
+   app.get('/api/track-token/:groupId/:memberId', requireLogin, async (req, res) => {
+     const { groupId, memberId } = req.params;
+     if (!userCanSee(req.user, groupId)) return res.sendStatus(403);
+
+     const r = await fetch(
+       `${TRACKD_URL}/group/${groupId}/member/${memberId}/track/token`,
+       { method: 'POST', headers: { AppKey: process.env.TRACKD_APP_KEY } },
+     );
+     if (!r.ok) return res.sendStatus(r.status);
+     res.json(await r.json()); // { token, expires_at }
+   });
+   ```
+
+3. **The browser opens the WebSocket with the token.**
+
+   ```js
+   async function track(groupId, memberId, onPing) {
+     const { token } = await fetch(`/api/track-token/${groupId}/${memberId}`).then((r) => r.json());
+     const url = `wss://${location.host}/trackd/group/${groupId}/member/${memberId}/track?token=${token}`;
+     const ws = new WebSocket(url);
+
+     ws.onmessage = (e) => onPing(JSON.parse(e.data));
+     // A token only works once, for 60 seconds. Get a fresh one to reconnect.
+     ws.onclose = () => setTimeout(() => track(groupId, memberId, onPing), 2000);
+   }
+
+   track(GROUP_ID, MEMBER_ID, (p) => moveMarker(p.lat, p.lng));
+   ```
+
+</Steps>
+
+Each message is one ping:
+
+```json
+{
+  "member_id": "0199520c-a56f-74a7-a749-69e0a77070dd",
+  "group_id": "01995206-d516-7ae7-9c47-1cdb748c0390",
+  "received_at": "2025-09-16T19:25:09.593087+06:00",
+  "lat": 23.78,
+  "lng": 90.41
+}
+```
+
+## Same host rule
+
+For safety, trackd only accepts a browser WebSocket if the page and the socket are on the **same host**. (It compares the browser's `Origin` header with the `Host` header.)
+
+So if your page is on `app.example.com`, the socket must also be on `app.example.com`. The usual way is to put trackd behind your reverse proxy under a path. With nginx:
+
+```nginx
+location /trackd/ {
+    proxy_pass http://trackd:8989/;   # the trailing slash removes /trackd
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;       # keep the browser's host
+}
+```
+
+Every other endpoint still needs the AppKey, so exposing this path does not open your data.
+
+## Good to know
+
+- **Token life:** 60 seconds, for one member only. It is checked only when the socket opens. An open socket stays open after that.
+- **No catch-up:** the socket only sends pings that arrive *after* it opens. To draw the route so far, load [history](/guides/read-history/) first.
+- **Slow clients may miss pings.** If a client cannot keep up, trackd drops pings for it instead of slowing down everyone else.
+- **Works with many servers.** You can connect to any trackd server; pings sent to any other server still reach you.
+- **One member per socket.** Watching a whole group in one socket is not available yet. Open one socket per member for now.
+- **Rotating the AppKey** makes all unused tokens invalid.

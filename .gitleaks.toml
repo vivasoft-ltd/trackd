@@ -1,0 +1,18 @@
+# gitleaks: the default rules, plus the local and test values below.
+# None of these are real secrets. Real keys come from APP_KEY, never from files.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local development and test values"
+regexTarget = "line"
+regexes = [
+  '''trackd_dev''',                                  # dev database password (deploy/docker, config, docs)
+  '''0123456789abcdef0123456789abcdef''',            # AppKey used by unit tests
+  '''"(app-secret|db-secret|p@ss:w/rd)"''',          # fake values in config tests
+  '''eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJnaWQiOi[A-Za-z0-9_-]*\.\.\.''', # shortened example track token in the API docs
+]
+paths = [
+  '''deploy/docker/\.env$''',                        # your local AppKey; git-ignored, only seen by `gitleaks dir`
+]
