@@ -1,0 +1,45 @@
+---
+title: trackd
+description: A GPS tracking server you run yourself. Save location pings, read their history, and watch members move live.
+template: splash
+hero:
+  tagline: A GPS tracking server you run yourself. Your app sends locations. trackd saves them, gives you the history, and streams live positions.
+  actions:
+    - text: What is trackd?
+      link: /trackd/start/introduction/
+      icon: right-arrow
+    - text: Quick start
+      link: /trackd/start/quick-start/
+      icon: rocket
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid stagger>
+	<Card title="Save locations" icon="add-document">
+		Send a location (a "ping") with one HTTP call. trackd handles high
+		traffic by queueing pings and saving them in batches.
+	</Card>
+	<Card title="Read history" icon="list-format">
+		Ask for every ping of one person, or of a whole group, between two
+		times. Results come in pages.
+	</Card>
+	<Card title="Watch live" icon="rocket">
+		Open a WebSocket and get each new ping the moment it arrives. Works in
+		the browser with a short-lived token.
+	</Card>
+	<Card title="Keep data apart" icon="seti:folder">
+		Put people in groups (a company, a fleet, a team). Each request is
+		checked against its group.
+	</Card>
+</CardGrid>
+
+## Where to go next
+
+<CardGrid>
+	<LinkCard title="Quick start" description="Run trackd with Docker and send your first ping in about five minutes." href="/trackd/start/quick-start/" />
+	<LinkCard title="API reference" description="Every endpoint, with the request, the response and the errors." href="/trackd/api/overview/" />
+	<LinkCard title="Live tracking in a browser" description="Show a moving dot on a map without leaking your key." href="/trackd/guides/live-tracking/" />
+	<LinkCard title="Run in production" description="Deploy, configure and secure your server." href="/trackd/guides/deploy/" />
+</CardGrid>

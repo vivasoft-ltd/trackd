@@ -1,0 +1,45 @@
+services:
+  server:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    ports:
+      - "8989:8989"
+    command:
+      - "serve"
+    environment:
+      APP_CONFIG: "/config.yaml"
+      APP_KEY: "${APP_KEY:?set APP_KEY in deploy/docker/.env}"
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - app_network
+    restart: unless-stopped
+    volumes:
+      # - ..:/workspace
+      - ./app_config.yaml:/config.yaml:ro
+
+  migrate:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    command:
+      - "migrate"
+    environment:
+      APP_CONFIG: "/config.yaml"
+    volumes:
+      # - ..:/workspace
+      - ./app_config.yaml:/config.yaml:ro
+    networks:
+      - app_network
+    restart: on-failure

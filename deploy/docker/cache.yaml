@@ -1,0 +1,24 @@
+services:
+  cache:
+    image: eqalpha/keydb:latest
+    ports:
+      - "6379:6379"
+    command:
+      - "--server-threads"
+      - "1"
+      - "--appendonly"
+      - "yes"
+    volumes:
+      - keydb_data:/data
+    networks:
+      - app_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "keydb-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  keydb_data:
+    driver: local

@@ -1,0 +1,29 @@
+/* Teal accent, a nod to maps and water. */
+:root {
+	--sl-color-accent-low: #0b2e2b;
+	--sl-color-accent: #0f8a7e;
+	--sl-color-accent-high: #a8eee4;
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #c9f2ec;
+	--sl-color-accent: #0b7a70;
+	--sl-color-accent-high: #0a3d38;
+}
+
+/* Method badges used at the top of API sections. */
+.method {
+	display: inline-block;
+	padding: 0.1rem 0.5rem;
+	border-radius: 0.25rem;
+	font-family: var(--sl-font-mono);
+	font-size: var(--sl-text-sm);
+	font-weight: 600;
+	color: #fff;
+	margin-inline-end: 0.4rem;
+}
+.method.get { background: #2563eb; }
+.method.post { background: #0b7a70; }
+.method.patch { background: #b45309; }
+.method.delete { background: #b91c1c; }
+.method.ws { background: #7c3aed; }

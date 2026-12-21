@@ -1,0 +1,159 @@
+### 
+
+@appKey = your-app-key
+@groupID = 01995206-d516-7ae7-9c47-1cdb748c0390
+@host = localhost:8989
+# Use wss when the server is behind TLS.
+@wsScheme = ws
+@memberID = 0199520c-a56f-74a7-a749-69e0a77070dd
+
+
+### Register Group
+
+POST http://{{host}}/new/group HTTP/1.1
+Content-Type: application/json
+AppKey: {{appKey}}
+
+{
+  "metadata": {
+    "name": "employees"
+  }
+}
+
+
+### Register Member
+
+POST http://{{host}}/group/{{groupID}}/member HTTP/1.1
+Content-Type: application/json
+AppKey: {{appKey}}
+
+{
+  "group_id": "{{groupID}}",
+  "metadata": {
+    "group": "employees"
+  }
+}
+
+
+### Get Group Info
+
+POST http://{{host}}/group/{{groupID}} HTTP/1.1
+Content-Type: application/json
+AppKey: {{appKey}}
+
+{
+  "pagination": {
+    "limit": 10
+  }
+}
+
+
+### Update Group
+
+PATCH http://{{host}}/group/{{groupID}} HTTP/1.1
+Content-Type: application/json
+AppKey: {{appKey}}
+
+{
+  "metadata": {
+    "name": "updated-employees",
+    "department": "engineering"
+  }
+}
+
+
+### Delete Group
+
+DELETE http://{{host}}/group/{{groupID}} HTTP/1.1
+AppKey: {{appKey}}
+
+
+### Get Member
+
+GET http://{{host}}/group/{{groupID}}/member/{{memberID}} HTTP/1.1
+AppKey: {{appKey}}
+
+
+### Update Member
+
+PATCH http://{{host}}/group/{{groupID}}/member/{{memberID}} HTTP/1.1
+Content-Type: application/json
+AppKey: {{appKey}}
+
+{
+  "metadata": {
+    "name": "Updated Member Name",
+    "role": "driver"
+  }
+}
+
+
+### Delete Member
+
+DELETE http://{{host}}/group/{{groupID}}/member/{{memberID}} HTTP/1.1
+AppKey: {{appKey}}
+
+
+### Send Ping
+
+POST http://{{host}}/new/ping HTTP/1.1
+Content-Type: application/json
+AppKey: {{appKey}}
+
+{
+  "group_id": "{{groupID}}",
+  "lat": 55.49,
+  "lng": 113.09,
+  "member_id": "{{memberID}}"
+}
+
+
+### Ping History (Group)
+
+POST http://{{host}}/group/{{groupID}}/history HTTP/1.1
+Content-Type: application/json
+AppKey: {{appKey}}
+
+{
+  "id": "{{groupID}}",
+  "pagination": {
+    "end": "2025-09-17T11:25:00.000000000Z",
+    "start": "2025-09-15T10:20:00.000000000Z"
+  }
+}
+
+
+### Ping History (Member)
+
+POST http://{{host}}/group/{{groupID}}/member/{{memberID}}/history HTTP/1.1
+Content-Type: application/json
+AppKey: {{appKey}}
+
+{
+  "group_id": "{{groupID}}",
+  "id": "{{memberID}}",
+  "pagination": {
+    "end": "2025-09-17T11:25:00.000000000Z",
+    "start": "2025-09-15T10:20:00.000000000Z"
+  }
+}
+
+
+### Track Group (NOT IMPLEMENTED)
+
+# WEBSOCKET {{wsScheme}}://{{host}}/group/{{groupID}}/track HTTP/1.1
+# AppKey: {{appKey}}
+# Content-Type: application/json
+
+
+### Track Member
+
+WEBSOCKET {{wsScheme}}://{{host}}/group/{{groupID}}/member/{{memberID}}/track HTTP/1.1
+AppKey: {{appKey}}
+Content-Type: application/json
+
+
+### Get Track Token
+
+POST http://{{host}}/group/{{groupID}}/member/{{memberID}}/track/token HTTP/1.1
+AppKey: {{appKey}}
